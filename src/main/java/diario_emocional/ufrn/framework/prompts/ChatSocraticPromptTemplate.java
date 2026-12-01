@@ -1,50 +1,33 @@
 package diario_emocional.ufrn.framework.prompts;
 
-public class ChatSocraticPromptTemplate extends SocraticPromptTemplate {
+import diario_emocional.ufrn.framework.entity.Avaliacao;
+import java.util.List;
+
+public class ChatSocraticPromptTemplate<T extends Avaliacao> extends SocraticPromptTemplate<T> {
 
     private final String tema;
-    private final String contextoAdicional;
-    private final String criterio;
     private final boolean solicitarTitulo;
-    private final String orientacoesDeDominio;
 
     public ChatSocraticPromptTemplate(
             String tema,
             String historico,
-            String contextoAdicional,
-            String criterio,
+            String mensagemAtual,
+            List<? extends T> ultimasAvaliacoes,
             boolean solicitarTitulo,
-            String orientacoesDeDominio
+            SocraticPromptSpecialization<T> especializacao
     ) {
-        super(historico);
+        super(historico, mensagemAtual, ultimasAvaliacoes, especializacao);
         this.tema = tema;
-        this.contextoAdicional = contextoAdicional;
-        this.criterio = criterio;
         this.solicitarTitulo = solicitarTitulo;
-        this.orientacoesDeDominio = orientacoesDeDominio;
     }
 
     @Override
     protected String promptGeral() {
-        String contexto = contextoAdicional == null || contextoAdicional.isBlank()
-                ? ""
-                : "\n\nCONTEXTO ADICIONAL:\n" + contextoAdicional;
-        String orientacoes = orientacoesDeDominio == null || orientacoesDeDominio.isBlank()
-                ? ""
-                : "\n\nORIENTAÇÕES ESPECÍFICAS DO DOMÍNIO:\n" + orientacoesDeDominio.strip();
         return """
-                Ajude a pessoa a refletir sobre o tema ou problema abaixo, sem pressupor
-                uma área profissional específica e sem decidir por ela:
-                %s%s%s
-                """.formatted(tema, contexto, orientacoes);
-    }
-
-    @Override
-    protected String criterioDeConclusao() {
-        return """
-                CRITÉRIO DE CONCLUSÃO:
+                Ajude a pessoa a refletir sobre o tema ou problema abaixo, respeitando
+                a síntese das avaliações recentes e as orientações do domínio configuradas:
                 %s
-                """.formatted(criterio);
+                """.formatted(tema);
     }
 
     @Override

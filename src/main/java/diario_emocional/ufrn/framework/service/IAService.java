@@ -29,7 +29,7 @@ public class IAService {
 
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
-    private final SocraticPromptSpecialization socraticPromptSpecialization;
+    private final SocraticPromptSpecialization<Avaliacao> socraticPromptSpecialization;
 
     @Value("${gemini.api-key}")
     private String apiKey;
@@ -39,7 +39,7 @@ public class IAService {
             ObjectMapper objectMapper,
             ChatModel chatModel,
             ChatClient.Builder chatClientBuilder,
-            SocraticPromptSpecialization socraticPromptSpecialization
+            SocraticPromptSpecialization<Avaliacao> socraticPromptSpecialization
     ) {
         this.chatClient = chatClientBuilder.build();
         this.httpClient = HttpClient.newHttpClient();
@@ -262,13 +262,14 @@ public class IAService {
             List<Mensagem> listaDeMensagens,
             List<? extends Avaliacao> ultimasAvaliacoes
     ) {
-        List<Mensagem> historicoCronologico = listaDeMensagens.stream()
+        List<Mensagem> historicoCronologico = (listaDeMensagens == null ? List.<Mensagem>of() : listaDeMensagens).stream()
                 .sorted(Comparator.comparing(Mensagem::getCriadoEm))
                 .toList();
-        ChatSocraticPromptTemplate template = criarTemplateSocratico(
+        ChatSocraticPromptTemplate<Avaliacao> template = criarTemplateSocratico(
                 tema,
                 objectMapper.writeValueAsString(historicoCronologico),
-                objectMapper.writeValueAsString(ultimasAvaliacoes),
+                mensagem,
+                ultimasAvaliacoes,
                 false
         );
 
@@ -291,10 +292,11 @@ public class IAService {
             String mensagem,
             List<? extends Avaliacao> ultimasAvaliacoes
     ) {
-        ChatSocraticPromptTemplate template = criarTemplateSocratico(
+        ChatSocraticPromptTemplate<Avaliacao> template = criarTemplateSocratico(
                 mensagem,
                 "[]",
-                objectMapper.writeValueAsString(ultimasAvaliacoes),
+                mensagem,
+                ultimasAvaliacoes,
                 true
         );
 
@@ -316,22 +318,22 @@ public class IAService {
         return resposta;
     }
 
-    private ChatSocraticPromptTemplate criarTemplateSocratico(
-            String tema,
-            String historico,
-            String contextoAdicional,
-            boolean solicitarTitulo
-    ) {
-        return new ChatSocraticPromptTemplate(
-                tema,
-                historico,
-                contextoAdicional,
-                "Marque como concluída somente quando a pessoa indicar que alcançou o resultado "
-                        + "que buscava ou que não deseja continuar.",
-                solicitarTitulo,
-                socraticPromptSpecialization.orientacoesDeDominio()
-        );
-    }
+      private ChatSocraticPromptTemplate<Avaliacao> criarTemplateSocratico(
+              String tema,
+              String historico,
+              String mensagemAtual,
+              List<? extends Avaliacao> ultimasAvaliacoes,
+              boolean solicitarTitulo
+      ) {
+          return new ChatSocraticPromptTemplate<Avaliacao>(
+                  tema,
+                  historico,
+                  mensagemAtual,
+                  ultimasAvaliacoes,
+                  solicitarTitulo,
+                  this.socraticPromptSpecialization
+          );
+}
 
     private void validarResposta(String pergunta, Boolean concluiu) {
         if (pergunta == null || pergunta.isBlank()) {

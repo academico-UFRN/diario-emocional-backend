@@ -1,0 +1,9 @@
+package diario_emocional.ufrn.instancia_profissionais_saude.repository;
+
+import diario_emocional.ufrn.framework.repository.AvaliacaoBaseRepository;
+import diario_emocional.ufrn.instancia_profissionais_saude.entity.AvaliacaoProfissionalSaude;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface AvaliacaoProfissionalSaudeRepository extends AvaliacaoBaseRepository<AvaliacaoProfissionalSaude> {
+}

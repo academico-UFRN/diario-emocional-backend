@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record AvaliacaoEstudanteResponseDTO(
+        Long id,
         LocalDate dataRegistro,
         Integer avaliacaoDia,
         List<SentimentoDTO> sentimentos,

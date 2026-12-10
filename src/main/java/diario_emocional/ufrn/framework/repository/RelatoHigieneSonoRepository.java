@@ -8,9 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface RelatoHigieneSonoRepository extends JpaRepository<RelatoHigieneSono, Long> {
-    boolean existsByUsuario_IdAndDataRegistro(Long usuarioId, java.time.LocalDate dataRegistro);
-
-    List<RelatoHigieneSono> findAllByUsuario_IdOrderByDataRegistroDesc(Long usuarioId);
+    List<RelatoHigieneSono> findAllByUsuario_IdOrderByDataRegistroDescIdDesc(Long usuarioId);
 
     Optional<RelatoHigieneSono> findByIdAndUsuario_Id(Long id, Long usuarioId);
 

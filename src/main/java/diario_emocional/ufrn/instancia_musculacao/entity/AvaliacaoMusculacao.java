@@ -23,7 +23,7 @@ public class AvaliacaoMusculacao extends Avaliacao {
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
             name = "avaliacao_musculacao_motivadores",
-            joinColumns = @JoinColumn(name = "data_registro")
+            joinColumns = @JoinColumn(name = "avaliacao_id")
     )
     @OnDelete(action = OnDeleteAction.CASCADE)
     @Column(name = "motivador")

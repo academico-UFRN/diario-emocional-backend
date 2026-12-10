@@ -11,7 +11,10 @@ import java.time.LocalDate;
 public abstract class Avaliacao {
 
     @Id
-    @Column(name = "data_registro")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "data_registro", nullable = false)
     private LocalDate dataRegistro;
 
     @Column(name = "avalicao_dia")
@@ -30,6 +33,14 @@ public abstract class Avaliacao {
     protected Avaliacao(Integer avaliacaoDia, String textoLivre) {
         this.avaliacaoDia = avaliacaoDia;
         this.textoLivre = textoLivre;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public LocalDate getDataRegistro() {

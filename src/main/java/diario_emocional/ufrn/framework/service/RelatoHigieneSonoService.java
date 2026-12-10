@@ -4,7 +4,6 @@ import diario_emocional.ufrn.framework.dto.RelatoHigieneSonoRequestDTO;
 import diario_emocional.ufrn.framework.dto.RelatoHigieneSonoResponseDTO;
 import diario_emocional.ufrn.framework.entity.RelatoHigieneSono;
 import diario_emocional.ufrn.framework.entity.Usuario;
-import diario_emocional.ufrn.framework.exception.DuplicateResourceException;
 import diario_emocional.ufrn.framework.exception.ResourceNotFoundException;
 import diario_emocional.ufrn.framework.mapper.RelatoHigieneSonoMapper;
 import diario_emocional.ufrn.framework.repository.RelatoHigieneSonoRepository;
@@ -36,10 +35,6 @@ public class RelatoHigieneSonoService {
         validar(dto);
         Usuario usuario = buscarUsuario(usuarioId);
 
-        if (relatoRepository.existsByUsuario_IdAndDataRegistro(usuarioId, dto.dataRegistro())) {
-            throw new DuplicateResourceException("Já existe um relato de sono para esse usuário nessa data.");
-        }
-
         RelatoHigieneSono relato = mapper.toEntity(dto);
         relato.setUsuario(usuario);
         return mapper.toDTO(relatoRepository.save(relato));
@@ -47,7 +42,7 @@ public class RelatoHigieneSonoService {
 
     public List<RelatoHigieneSonoResponseDTO> listar(Long usuarioId) {
         buscarUsuario(usuarioId);
-        return relatoRepository.findAllByUsuario_IdOrderByDataRegistroDesc(usuarioId)
+        return relatoRepository.findAllByUsuario_IdOrderByDataRegistroDescIdDesc(usuarioId)
                 .stream()
                 .map(mapper::toDTO)
                 .toList();
@@ -63,11 +58,6 @@ public class RelatoHigieneSonoService {
         validar(dto);
         buscarUsuario(usuarioId);
         RelatoHigieneSono relato = buscarRelato(usuarioId, id);
-
-        if (!relato.getDataRegistro().equals(dto.dataRegistro())
-                && relatoRepository.existsByUsuario_IdAndDataRegistro(usuarioId, dto.dataRegistro())) {
-            throw new DuplicateResourceException("Já existe um relato de sono para esse usuário nessa data.");
-        }
 
         mapper.atualizar(relato, dto);
         return mapper.toDTO(relatoRepository.save(relato));

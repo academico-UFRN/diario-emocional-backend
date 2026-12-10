@@ -28,7 +28,7 @@ public abstract class AvaliacaoService<T extends Avaliacao, RequestDTO, Response
 
     protected abstract T atualizarCampos(T existente, T dadosNovos);
 
-    protected abstract RuntimeException notFoundException(LocalDate dataRegistro);
+    protected abstract RuntimeException notFoundException(Long id);
 
     protected abstract void validarEspecifico(T entity);
 
@@ -52,11 +52,6 @@ public abstract class AvaliacaoService<T extends Avaliacao, RequestDTO, Response
         LocalDate data = LocalDate.now();
         Usuario usuario = buscarUsuario(usuarioId);
 
-        getRepository().findByUsuarioAndDataRegistro(usuario, data)
-                .ifPresent(registro -> {
-                    throw new IllegalArgumentException("Já possui um registro hoje!");
-                });
-
         T entity = convertToEntity(dto);
         validarBase(entity);
         validarEspecifico(entity);
@@ -77,21 +72,21 @@ public abstract class AvaliacaoService<T extends Avaliacao, RequestDTO, Response
                 .toList();
     }
 
-    public ResponseDTO get(Long usuarioId, LocalDate dataRegistro) {
+    public ResponseDTO get(Long usuarioId, Long id) {
         Usuario usuario = buscarUsuario(usuarioId);
 
-        T entity = getRepository().findByUsuarioAndDataRegistro(usuario, dataRegistro)
-                .orElseThrow(() -> notFoundException(dataRegistro));
+        T entity = getRepository().findByIdAndUsuario(id, usuario)
+                .orElseThrow(() -> notFoundException(id));
 
         return convertToDTO(entity);
     }
 
     @Transactional
-    public ResponseDTO editar(RequestDTO dto, Long usuarioId, LocalDate dataRegistro) {
+    public ResponseDTO editar(RequestDTO dto, Long usuarioId, Long id) {
         Usuario usuario = buscarUsuario(usuarioId);
 
-        T existente = getRepository().findByUsuarioAndDataRegistro(usuario, dataRegistro)
-                .orElseThrow(() -> notFoundException(dataRegistro));
+        T existente = getRepository().findByIdAndUsuario(id, usuario)
+                .orElseThrow(() -> notFoundException(id));
 
         T dadosNovos = convertToEntity(dto);
         validarBase(dadosNovos);
@@ -103,11 +98,11 @@ public abstract class AvaliacaoService<T extends Avaliacao, RequestDTO, Response
     }
 
     @Transactional
-    public void deletar(LocalDate dataRegistro, Long usuarioId) {
+    public void deletar(Long id, Long usuarioId) {
         Usuario usuario = buscarUsuario(usuarioId);
 
-        T entity = getRepository().findByUsuarioAndDataRegistro(usuario, dataRegistro)
-                .orElseThrow(() -> notFoundException(dataRegistro));
+        T entity = getRepository().findByIdAndUsuario(id, usuario)
+                .orElseThrow(() -> notFoundException(id));
 
         getRepository().delete(entity);
     }

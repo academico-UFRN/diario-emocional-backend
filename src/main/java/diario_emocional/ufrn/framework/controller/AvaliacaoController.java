@@ -6,7 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
 import java.util.List;
 
 public abstract class AvaliacaoController<T extends Avaliacao, RequestDTO, ResponseDTO> {
@@ -32,31 +31,31 @@ public abstract class AvaliacaoController<T extends Avaliacao, RequestDTO, Respo
         return ResponseEntity.status(HttpStatus.OK).body(avaliacoes);
     }
 
-    @GetMapping("/{usuarioId}/{dataRegistro}")
-    public ResponseEntity<ResponseDTO> buscarPorData(
+    @GetMapping("/{usuarioId}/{id}")
+    public ResponseEntity<ResponseDTO> buscarPorId(
             @PathVariable Long usuarioId,
-            @PathVariable LocalDate dataRegistro
+            @PathVariable Long id
     ) {
-        ResponseDTO avaliacao = this.avaliacaoService.get(usuarioId, dataRegistro);
+        ResponseDTO avaliacao = this.avaliacaoService.get(usuarioId, id);
         return ResponseEntity.status(HttpStatus.OK).body(avaliacao);
     }
 
-    @DeleteMapping("/{usuarioId}/{dataRegistro}")
+    @DeleteMapping("/{usuarioId}/{id}")
     public ResponseEntity<Void> deletar(
             @PathVariable Long usuarioId,
-            @PathVariable LocalDate dataRegistro
+            @PathVariable Long id
     ) {
-        this.avaliacaoService.deletar(dataRegistro, usuarioId);
+        this.avaliacaoService.deletar(id, usuarioId);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
-    @PutMapping("/{usuarioId}/{dataRegistro}")
+    @PutMapping("/{usuarioId}/{id}")
     public ResponseEntity<ResponseDTO> editar(
             @PathVariable Long usuarioId,
-            @PathVariable LocalDate dataRegistro,
+            @PathVariable Long id,
             @RequestBody RequestDTO dto
     ) {
-        ResponseDTO avaliacao = this.avaliacaoService.editar(dto, usuarioId, dataRegistro);
+        ResponseDTO avaliacao = this.avaliacaoService.editar(dto, usuarioId, id);
         return ResponseEntity.status(HttpStatus.OK).body(avaliacao);
     }
 }

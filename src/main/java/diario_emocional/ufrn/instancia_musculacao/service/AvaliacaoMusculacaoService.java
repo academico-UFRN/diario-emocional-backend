@@ -11,7 +11,6 @@ import diario_emocional.ufrn.instancia_musculacao.entity.AvaliacaoMusculacao;
 import diario_emocional.ufrn.instancia_musculacao.repository.AvaliacaoMusculacaoRepository;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -39,6 +38,7 @@ public class AvaliacaoMusculacaoService extends AvaliacaoService<
     @Override
     protected AvaliacaoMusculacaoResponseDTO convertToDTO(AvaliacaoMusculacao entity) {
         return new AvaliacaoMusculacaoResponseDTO(
+                entity.getId(),
                 entity.getDataRegistro(),
                 entity.getUsuario() != null ? entity.getUsuario().getId() : null,
                 entity.getAvaliacaoDia(),
@@ -80,9 +80,9 @@ public class AvaliacaoMusculacaoService extends AvaliacaoService<
     }
 
     @Override
-    protected RuntimeException notFoundException(LocalDate dataRegistro) {
+    protected RuntimeException notFoundException(Long id) {
         return new ResourceNotFoundException(
-                "Avaliação de musculação não encontrada com data: " + dataRegistro
+                "Avaliação de musculação não encontrada com ID: " + id
         );
     }
 

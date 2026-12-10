@@ -33,11 +33,12 @@ public class RelatoDiaService {
     @Transactional
     public RelatoDia criar(RelatoDia relato, Long usuarioId) {
 
-        validaRelatoDia(relato, usuarioId);
+        validaRelatoDia(relato);
 
         // acha o usuario pelo id para relacionar ao relato
         Usuario usuario = validaUsuarioExistente(usuarioId);
 
+        relato.setId(null);
         relato.setUsuario(usuario);
 
         streakPeriodService.setStreakPeriod(usuarioId);
@@ -46,27 +47,23 @@ public class RelatoDiaService {
 
     }
 
-    public RelatoDia retornarRelatoEspecificoPorUsuario(LocalDate relatoId, Long usuarioId) {
+    public RelatoDia retornarRelatoEspecificoPorUsuario(Long relatoId, Long usuarioId) {
         // verifica se o usuário existe
-        Usuario usuario = validaUsuarioExistente(usuarioId);
+        validaUsuarioExistente(usuarioId);
 
-        // verifica se usuario + relato já existem
-        if (!this.relatoDiaRepository.existsByUsuarioIdAndDataRegistro(usuarioId, relatoId)) {
-            throw new ResourceNotFoundException("Não foi possível encontrar o relato para esse usuário nessa data.");
-        } else {
-            return this.relatoDiaRepository.findRelatoDiasByUsuarioIdAndDataRegistro(usuarioId, relatoId);
-        }
+        return this.relatoDiaRepository.findByIdAndUsuarioId(relatoId, usuarioId)
+                .orElseThrow(() -> new ResourceNotFoundException("Não foi possível encontrar o relato com o ID informado para esse usuário."));
 
     }
 
     public List<RelatoDia> retornarRelatosPorUsuario(Long usuarioId) {
 
         // verifica se o usuário existe
-        Usuario usuario = validaUsuarioExistente(usuarioId);
+        validaUsuarioExistente(usuarioId);
 
         // verifica se usuario + relato já existem
         if (!this.relatoDiaRepository.existsByUsuarioId(usuarioId)) {
-            throw new ResourceNotFoundException("Não foi possível encontrar o relato para esse usuário nessa data.");
+            throw new ResourceNotFoundException("Não foi possível encontrar relatos para esse usuário.");
         } else {
             return this.relatoDiaRepository.findAllByUsuarioId(usuarioId);
         }
@@ -74,36 +71,28 @@ public class RelatoDiaService {
     }
 
     @Transactional
-    public void deletar(LocalDate relatoId, Long usuarioId) {
+    public void deletar(Long relatoId, Long usuarioId) {
         // verifica se o usuário existe
-        Usuario usuario = validaUsuarioExistente(usuarioId);
+        validaUsuarioExistente(usuarioId);
 
-        // verifica se usuario + relato já existem
-        if (!this.relatoDiaRepository.existsByUsuarioIdAndDataRegistro(usuarioId, relatoId)) {
-            throw new ResourceNotFoundException("Não foi possível encontrar o relato para esse usuário nessa data.");
-        }
-        RelatoDia relato = this.relatoDiaRepository.findRelatoDiasByUsuarioIdAndDataRegistro(usuarioId, relatoId);
+        RelatoDia relato = this.relatoDiaRepository.findByIdAndUsuarioId(relatoId, usuarioId)
+                .orElseThrow(() -> new ResourceNotFoundException("Não foi possível encontrar o relato com o ID informado para esse usuário."));
 
         this.relatoDiaRepository.delete(relato);
 
     }
 
     @Transactional
-    public RelatoDia editar(RelatoDiaEditarDto relatoEditado, LocalDate relatoId, Long usuarioId) {
+    public RelatoDia editar(RelatoDiaEditarDto relatoEditado, Long relatoId, Long usuarioId) {
         // verifica se o usuário existe
-        Usuario usuario = validaUsuarioExistente(usuarioId);
+        validaUsuarioExistente(usuarioId);
 
-        // verifica se usuario + relato já existem
-        if (!this.relatoDiaRepository.existsByUsuarioIdAndDataRegistro(usuarioId, relatoId)) {
-            throw new ResourceNotFoundException("Não foi possível encontrar o relato para esse usuário nessa data.");
-        }
-
-        RelatoDia relato = this.relatoDiaRepository.findRelatoDiasByUsuarioIdAndDataRegistro(usuarioId, relatoId);
+        RelatoDia relato = this.relatoDiaRepository.findByIdAndUsuarioId(relatoId, usuarioId)
+                .orElseThrow(() -> new ResourceNotFoundException("Não foi possível encontrar o relato com o ID informado para esse usuário."));
 
         relato.From(relatoEditado);
 
         this.relatoDiaRepository.save(relato);
-        ;
 
         return relato;
 
@@ -126,17 +115,12 @@ public class RelatoDiaService {
     }
 
 
-    private void validaRelatoDia(RelatoDia relatoDia, Long usuarioId) {
+    private void validaRelatoDia(RelatoDia relatoDia) {
         List<String> erros = new ArrayList<>();
-
-        if (this.relatoDiaRepository.existsByUsuarioIdAndDataRegistro(usuarioId, relatoDia.getDataRegistro())) {
-            erros.add("O usuário só pode ter um relato por dia");
-        }
 
         if (relatoDia.getDataRegistro() == null) {
             erros.add("A data de registro é obrigatória.");
-        }
-        if (relatoDia.getDataRegistro().isAfter(LocalDate.now())) {
+        } else if (relatoDia.getDataRegistro().isAfter(LocalDate.now())) {
             erros.add("A data de registro não pode ser futura.");
         }
 

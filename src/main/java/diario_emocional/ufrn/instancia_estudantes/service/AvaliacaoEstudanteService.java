@@ -13,7 +13,6 @@ import diario_emocional.ufrn.instancia_estudantes.entity.AvaliacaoEstudante;
 import diario_emocional.ufrn.instancia_estudantes.repository.AvaliacaoEstudanteRepository;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 
@@ -39,6 +38,7 @@ public class AvaliacaoEstudanteService extends AvaliacaoService<AvaliacaoEstudan
     @Override
     protected AvaliacaoEstudanteResponseDTO convertToDTO(AvaliacaoEstudante entity) {
         return new AvaliacaoEstudanteResponseDTO(
+                entity.getId(),
                 entity.getDataRegistro(),
                 entity.getAvaliacaoDia(),
                 entity.getSentimentos().stream()
@@ -76,8 +76,8 @@ public class AvaliacaoEstudanteService extends AvaliacaoService<AvaliacaoEstudan
     }
 
     @Override
-    protected RuntimeException notFoundException(LocalDate dataRegistro) {
-        return new ResourceNotFoundException("Avaliação não encontrada com data: " + dataRegistro);
+    protected RuntimeException notFoundException(Long id) {
+        return new ResourceNotFoundException("Avaliação não encontrada com ID: " + id);
     }
 
     @Override

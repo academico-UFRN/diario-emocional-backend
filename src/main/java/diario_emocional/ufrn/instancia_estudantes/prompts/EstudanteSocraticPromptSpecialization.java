@@ -40,7 +40,9 @@ public class EstudanteSocraticPromptSpecialization implements SocraticPromptSpec
 
         List<AvaliacaoEstudante> ordenadas = avaliacoesEstudante.stream()
                 .filter(a -> a.getDataRegistro() != null)
-                .sorted(Comparator.comparing(AvaliacaoEstudante::getDataRegistro).reversed())
+                .sorted(Comparator.comparing(AvaliacaoEstudante::getDataRegistro)
+                        .thenComparing(AvaliacaoEstudante::getId, Comparator.nullsFirst(Comparator.naturalOrder()))
+                        .reversed())
                 .limit(7)
                 .toList();
         if (ordenadas.isEmpty()) {
@@ -121,7 +123,9 @@ public class EstudanteSocraticPromptSpecialization implements SocraticPromptSpec
 
         boolean notaCriticaRecente = avaliacoesEstudante.stream()
                 .filter(a -> a.getDataRegistro() != null)
-                .sorted(Comparator.comparing(AvaliacaoEstudante::getDataRegistro).reversed())
+                .sorted(Comparator.comparing(AvaliacaoEstudante::getDataRegistro)
+                        .thenComparing(AvaliacaoEstudante::getId, Comparator.nullsFirst(Comparator.naturalOrder()))
+                        .reversed())
                 .limit(3)
                 .anyMatch(a -> a.getAvaliacaoDia() != null && a.getAvaliacaoDia() <= 2);
 

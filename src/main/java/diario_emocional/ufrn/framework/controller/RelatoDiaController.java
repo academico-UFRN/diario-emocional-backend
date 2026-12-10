@@ -37,7 +37,7 @@ public class RelatoDiaController {
     @GetMapping("/buscarEspecifico/{usuarioId}/{relatoId}")
     public ResponseEntity<RelatoDia> buscarRelatoDoDia(
             @PathVariable Long usuarioId,
-            @PathVariable LocalDate relatoId)  {
+            @PathVariable Long relatoId)  {
 
         RelatoDia response = this.relatoDiaService.retornarRelatoEspecificoPorUsuario(relatoId,usuarioId);
 
@@ -62,22 +62,22 @@ public class RelatoDiaController {
     }
 
 
-    @DeleteMapping("/deletar/{usuarioId}/{dataRegistro}")
+    @DeleteMapping("/deletar/{usuarioId}/{relatoId}")
     public ResponseEntity<Void> deletar(
             @PathVariable Long usuarioId,
-            @PathVariable LocalDate dataRegistro
+            @PathVariable Long relatoId
     )  {
-        this.relatoDiaService.deletar(dataRegistro, usuarioId);
+        this.relatoDiaService.deletar(relatoId, usuarioId);
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/editar/{usuarioId}/{dataRegistro}")
+    @PutMapping("/editar/{usuarioId}/{relatoId}")
     public ResponseEntity<RelatoDia> editar(
             @PathVariable Long usuarioId,
-            @PathVariable LocalDate dataRegistro,
+            @PathVariable Long relatoId,
             @RequestBody RelatoDiaEditarDto relatoEditadoUsuario
     ) {
-        RelatoDia relatoEditado = this.relatoDiaService.editar(relatoEditadoUsuario, dataRegistro, usuarioId);
+        RelatoDia relatoEditado = this.relatoDiaService.editar(relatoEditadoUsuario, relatoId, usuarioId);
 
         return ResponseEntity.status(HttpStatus.OK).body(relatoEditado);
     }

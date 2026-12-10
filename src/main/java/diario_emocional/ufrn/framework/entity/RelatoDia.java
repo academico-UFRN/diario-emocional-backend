@@ -11,6 +11,10 @@ import java.time.LocalDate;
 public class RelatoDia {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "data_registro", nullable = false)
     private LocalDate dataRegistro;
 
     private String titulo;
@@ -24,6 +28,14 @@ public class RelatoDia {
     @JsonIgnore
     private Usuario usuario;
 
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public LocalDate getDataRegistro() {
         return dataRegistro;
@@ -70,11 +82,11 @@ public class RelatoDia {
     }
 
     public void From(RelatoDiaEditarDto relatoDia){
-        if(!relatoDia.getTitulo().isEmpty()){
+        if(relatoDia.getTitulo() != null && !relatoDia.getTitulo().isEmpty()){
             this.titulo = relatoDia.getTitulo();
         }
 
-        if(!relatoDia.getConteudoHtml().isEmpty()){
+        if(relatoDia.getConteudoHtml() != null && !relatoDia.getConteudoHtml().isEmpty()){
             this.conteudoHtml = relatoDia.getConteudoHtml();
         }
 

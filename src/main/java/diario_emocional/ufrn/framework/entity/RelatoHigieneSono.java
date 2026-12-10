@@ -10,13 +10,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 @Entity
-@Table(
-        name = "relato_higiene_sono",
-        uniqueConstraints = @UniqueConstraint(
-                name = "uk_relato_sono_usuario_data",
-                columnNames = {"usuario_id", "data_registro"}
-        )
-)
+@Table(name = "relato_higiene_sono")
 public class RelatoHigieneSono {
 
     @Id

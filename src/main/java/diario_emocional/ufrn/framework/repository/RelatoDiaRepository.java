@@ -6,18 +6,14 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
-public interface RelatoDiaRepository extends JpaRepository<RelatoDia, LocalDate> {
-
-    boolean existsByUsuarioIdAndDataRegistro(
-            Long usuarioId,
-            LocalDate dataRegistro
-    );
+public interface RelatoDiaRepository extends JpaRepository<RelatoDia, Long> {
 
     boolean existsByUsuarioId(Long usuarioId);
 
-    RelatoDia findRelatoDiasByUsuarioIdAndDataRegistro(Long usuarioId, LocalDate dataRegistro);
+    Optional<RelatoDia> findByIdAndUsuarioId(Long id, Long usuarioId);
 
     List<RelatoDia> findAllByUsuarioId(Long usuarioId);
 

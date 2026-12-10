@@ -10,12 +10,12 @@ import java.util.List;
 import java.util.Optional;
 
 @NoRepositoryBean
-public interface AvaliacaoBaseRepository<T extends Avaliacao> extends JpaRepository<T, LocalDate> {
+public interface AvaliacaoBaseRepository<T extends Avaliacao> extends JpaRepository<T, Long> {
     List<T> findByUsuario(Usuario usuario);
 
-    Optional<T> findByUsuarioAndDataRegistro(Usuario usuario, LocalDate dataRegistro);
+    Optional<T> findByIdAndUsuario(Long id, Usuario usuario);
 
     List<T> findAllByUsuario_IdAndDataRegistroBetween(Long usuarioId, LocalDate dataInicial, LocalDate dataFinal);
 
-    List<T> findTop3ByUsuarioOrderByDataRegistroDesc(Usuario usuario);
+    List<T> findTop3ByUsuarioOrderByDataRegistroDescIdDesc(Usuario usuario);
 }

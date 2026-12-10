@@ -16,7 +16,7 @@ public class AvaliacaoEstudante extends Avaliacao {
     @ElementCollection
     @CollectionTable(
             name = "avaliacao_sentimentos_lista",
-            joinColumns = @JoinColumn(name = "data_registro")
+            joinColumns = @JoinColumn(name = "avaliacao_id")
     )
     @OnDelete(action = OnDeleteAction.CASCADE)
     private List<Sentimento> sentimentos = new ArrayList<>();
@@ -24,7 +24,7 @@ public class AvaliacaoEstudante extends Avaliacao {
     @ElementCollection
     @CollectionTable(
             name = "avaliacao_gatilhos_lista",
-            joinColumns = @JoinColumn(name = "data_registro")
+            joinColumns = @JoinColumn(name = "avaliacao_id")
     )
     @OnDelete(action = OnDeleteAction.CASCADE)
     @Column(name = "gatilho")

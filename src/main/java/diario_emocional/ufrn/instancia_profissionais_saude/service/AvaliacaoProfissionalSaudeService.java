@@ -11,8 +11,6 @@ import diario_emocional.ufrn.instancia_profissionais_saude.entity.AvaliacaoProfi
 import diario_emocional.ufrn.instancia_profissionais_saude.repository.AvaliacaoProfissionalSaudeRepository;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
-
 @Service
 public class AvaliacaoProfissionalSaudeService extends AvaliacaoService<
         AvaliacaoProfissionalSaude,
@@ -38,6 +36,7 @@ public class AvaliacaoProfissionalSaudeService extends AvaliacaoService<
     @Override
     protected AvaliacaoProfissionalSaudeResponseDTO convertToDTO(AvaliacaoProfissionalSaude entity) {
         return new AvaliacaoProfissionalSaudeResponseDTO(
+                entity.getId(),
                 entity.getDataRegistro(),
                 entity.getUsuario() != null ? entity.getUsuario().getId() : null,
                 entity.getAvaliacaoDia(),
@@ -76,9 +75,9 @@ public class AvaliacaoProfissionalSaudeService extends AvaliacaoService<
     }
 
     @Override
-    protected RuntimeException notFoundException(LocalDate dataRegistro) {
+    protected RuntimeException notFoundException(Long id) {
         return new ResourceNotFoundException(
-                "Avaliação de profissional de saúde não encontrada com data: " + dataRegistro
+                "Avaliação de profissional de saúde não encontrada com ID: " + id
         );
     }
 

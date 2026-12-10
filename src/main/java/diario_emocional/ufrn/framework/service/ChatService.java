@@ -46,7 +46,7 @@ public class ChatService {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com o ID: " + usuarioId));
 
-        List<Avaliacao> ultimasAvaliacoes = avaliacaoRepository.findTop3ByUsuarioOrderByDataRegistroDesc(usuario);
+        List<Avaliacao> ultimasAvaliacoes = avaliacaoRepository.findTop3ByUsuarioOrderByDataRegistroDescIdDesc(usuario);
 
         IAResponseCriarDTO resposta = iaService.gerarPrimeiraRespostaNoChatSocratico(mensagem, ultimasAvaliacoes);
 
@@ -74,7 +74,7 @@ public class ChatService {
         }
 
         List<Mensagem> listaDeMensagens = mensagemRepository.findTop10ByChatIdOrderByCriadoEmDesc(chatId);
-        List<Avaliacao> ultimasAvaliacoes = avaliacaoRepository.findTop3ByUsuarioOrderByDataRegistroDesc(usuario);
+        List<Avaliacao> ultimasAvaliacoes = avaliacaoRepository.findTop3ByUsuarioOrderByDataRegistroDescIdDesc(usuario);
 
         IAResponseDTO resposta = iaService.gerarRespostaNoChatSocratico(
                 chat.getTitulo(),

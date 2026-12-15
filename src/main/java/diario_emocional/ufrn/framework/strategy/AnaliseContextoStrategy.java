@@ -23,6 +23,11 @@ public abstract class AnaliseContextoStrategy {
             LocalDate data
     );
 
+    public abstract String formatarAvaliacoes(
+            LocalDate dia,
+            List<? extends Avaliacao> avaliacoes
+    );
+
     protected List<AtividadeObrigatoria> encontrarAtividadesDoDia(
             List<AtividadeObrigatoria> atividades,
             LocalDate dia,
@@ -157,4 +162,3 @@ public abstract class AnaliseContextoStrategy {
                 || diaSemana == DayOfWeek.SUNDAY;
     }
 }
-

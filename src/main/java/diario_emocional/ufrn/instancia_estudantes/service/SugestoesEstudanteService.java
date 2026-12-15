@@ -135,19 +135,19 @@ public class SugestoesEstudanteService extends SugestaoService {
 
         if (relatosSono.isEmpty()) {
             erros.add(
-                    "Não existe nenhum relato de higiene do sono nos últimos 7 dias."
+                    "Não existe nenhum relato de higiene do sono do estudante nos últimos 7 dias."
             );
         }
 
         if (atividades.isEmpty()) {
             erros.add(
-                    "Não existe nenhuma atividade obrigatória cadastrada."
+                    "Não existe nenhuma atividade obrigatória do estudante cadastrada."
             );
         }
 
         if (avaliacoes.isEmpty()) {
             erros.add(
-                    "Não existe nenhuma avaliação de sentimentos nos últimos 7 dias."
+                    "Não existe nenhuma avaliação de sentimentos do estudante nos últimos 7 dias."
             );
         }
 

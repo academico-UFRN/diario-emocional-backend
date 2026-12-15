@@ -6,6 +6,7 @@ import diario_emocional.ufrn.framework.entity.Avaliacao;
 import diario_emocional.ufrn.framework.entity.RelatoDia;
 import diario_emocional.ufrn.framework.entity.RelatoHigieneSono;
 import diario_emocional.ufrn.framework.strategy.AnaliseContextoStrategy;
+import diario_emocional.ufrn.instancia_musculacao.entity.AvaliacaoMusculacao;
 
 import org.springframework.stereotype.Component;
 
@@ -16,16 +17,16 @@ import java.util.List;
 public class AnaliseMusculacaoStrategy
         extends AnaliseContextoStrategy {
 
-        private static final List<String> PALAVRAS_TREINO =
-                List.of(
-                        "treino",
-                        "musculacao",
-                        "exercicio",
-                        "academia"
-                );
+    private static final List<String> PALAVRAS_TREINO =
+            List.of(
+                    "treino",
+                    "musculacao",
+                    "exercicio",
+                    "academia"
+            );
 
-        @Override
-        public String analisar(
+    @Override
+    public String analisar(
             List<AtividadeObrigatoria> atividades,
             List<RelatoDia> relatos,
             List<RelatoHigieneSono> relatosSono,
@@ -79,10 +80,13 @@ public class AnaliseMusculacaoStrategy
                 contexto.append("\n--- DIA DO TREINO ---\n");
                 contexto.append(formatarRegistrosDia(
                         dia, relatos, relatosSono));
+                contexto.append(formatarAvaliacoes(dia, avaliacoes));
 
                 contexto.append("\n--- DIA POSTERIOR AO TREINO ---\n");
                 contexto.append(formatarRegistrosDia(
                         diaSeguinte, relatos, relatosSono));
+                contexto.append(formatarAvaliacoes(
+                        diaSeguinte, avaliacoes));
 
                 contexto.append(
                         "\nOrientação de análise: comparar os registros "
@@ -104,5 +108,60 @@ public class AnaliseMusculacaoStrategy
 
         return contexto.toString();
     }
-    }
 
+    @Override
+    public String formatarAvaliacoes(
+            LocalDate dia,
+            List<? extends Avaliacao> avaliacoes) {
+
+        List<AvaliacaoMusculacao> avaliacoesDoDia =
+                avaliacoes.stream()
+                        .filter(AvaliacaoMusculacao.class::isInstance)
+                        .map(AvaliacaoMusculacao.class::cast)
+                        .filter(avaliacao ->
+                                avaliacao.getDataRegistro().equals(dia))
+                        .toList();
+
+        if (avaliacoesDoDia.isEmpty()) {
+            return "Avaliação emocional: não registrada.\n";
+        }
+
+        StringBuilder resultado = new StringBuilder();
+
+        for (AvaliacaoMusculacao avaliacao : avaliacoesDoDia) {
+            resultado.append("Avaliação emocional:\n")
+                    .append("- Nota do dia: ")
+                    .append(avaliacao.getAvaliacaoDia())
+                    .append("\n- Tempo de treino: ")
+                    .append(avaliacao.getTempoTreinoMinutos())
+                    .append(" minutos\n- Intensidade do treino: ")
+                    .append(avaliacao.getIntensidadeTreino())
+                    .append("\n- Motivadores:\n");
+
+            if (avaliacao.getMotivadores() == null
+                    || avaliacao.getMotivadores().isEmpty()) {
+                resultado.append("  Nenhum motivador registrado.\n");
+            } else {
+                avaliacao.getMotivadores().forEach(motivador ->
+                        resultado.append("  - ")
+                                .append(motivador)
+                                .append("\n"));
+            }
+
+            resultado.append("- Disposição pós-treino: ")
+                    .append(avaliacao.getDisposicaoPosTreino())
+                    .append("\n- Qualidade da alimentação: ")
+                    .append(avaliacao.getQualidadeAlimentacao())
+                    .append("\n");
+
+            if (avaliacao.getTextoLivre() != null
+                    && !avaliacao.getTextoLivre().isBlank()) {
+                resultado.append("- Texto livre: ")
+                        .append(avaliacao.getTextoLivre())
+                        .append("\n");
+            }
+        }
+
+        return resultado.toString();
+    }
+}

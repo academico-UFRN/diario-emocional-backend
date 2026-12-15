@@ -96,7 +96,8 @@ public class AnaliseEstudanteStrategy
         return contexto.toString();
     }
 
-    private String formatarAvaliacoes(
+    @Override
+    public String formatarAvaliacoes(
             LocalDate dia,
             List<? extends Avaliacao> avaliacoes) {
 

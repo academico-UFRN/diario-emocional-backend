@@ -6,6 +6,7 @@ import diario_emocional.ufrn.framework.entity.Avaliacao;
 import diario_emocional.ufrn.framework.entity.RelatoDia;
 import diario_emocional.ufrn.framework.entity.RelatoHigieneSono;
 import diario_emocional.ufrn.framework.strategy.AnaliseContextoStrategy;
+import diario_emocional.ufrn.instancia_profissionais_saude.entity.AvaliacaoProfissionalSaude;
 
 import org.springframework.stereotype.Component;
 
@@ -15,7 +16,7 @@ import java.util.List;
 @Component
 public class AnaliseProfissionalSaudeStrategy
         extends AnaliseContextoStrategy
-         {
+{
 
     private static final List<String> PALAVRAS_JORNADA =
             List.of(
@@ -93,14 +94,19 @@ public class AnaliseProfissionalSaudeStrategy
                 contexto.append("\n--- DIA ANTERIOR À JORNADA ---\n");
                 contexto.append(formatarRegistrosDia(
                         diaAnterior, relatos, relatosSono));
+                contexto.append(formatarAvaliacoes(
+                        diaAnterior, avaliacoes));
 
                 contexto.append("\n--- DIA DA JORNADA ---\n");
                 contexto.append(formatarRegistrosDia(
                         dia, relatos, relatosSono));
+                contexto.append(formatarAvaliacoes(dia, avaliacoes));
 
                 contexto.append("\n--- DIA POSTERIOR À JORNADA ---\n");
                 contexto.append(formatarRegistrosDia(
                         diaSeguinte, relatos, relatosSono));
+                contexto.append(formatarAvaliacoes(
+                        diaSeguinte, avaliacoes));
 
                 contexto.append(
                         "\nOrientação de análise: observar possíveis "
@@ -120,5 +126,49 @@ public class AnaliseProfissionalSaudeStrategy
         }
 
         return contexto.toString();
+    }
+
+    @Override
+    public String formatarAvaliacoes(
+            LocalDate dia,
+            List<? extends Avaliacao> avaliacoes) {
+
+        List<AvaliacaoProfissionalSaude> avaliacoesDoDia =
+                avaliacoes.stream()
+                        .filter(AvaliacaoProfissionalSaude.class::isInstance)
+                        .map(AvaliacaoProfissionalSaude.class::cast)
+                        .filter(avaliacao ->
+                                avaliacao.getDataRegistro().equals(dia))
+                        .toList();
+
+        if (avaliacoesDoDia.isEmpty()) {
+            return "Avaliação emocional: não registrada.\n";
+        }
+
+        StringBuilder resultado = new StringBuilder();
+
+        for (AvaliacaoProfissionalSaude avaliacao : avaliacoesDoDia) {
+            resultado.append("Avaliação emocional:\n")
+                    .append("- Nota do dia: ")
+                    .append(avaliacao.getAvaliacaoDia())
+                    .append("\n- Duração do plantão: ")
+                    .append(avaliacao.getTempoPlantaoHoras())
+                    .append(" horas\n- Pacientes atendidos: ")
+                    .append(avaliacao.getPacientesAtendidos())
+                    .append("\n- Nível de estresse: ")
+                    .append(avaliacao.getNivelEstresse())
+                    .append("\n- Nível de satisfação no trabalho: ")
+                    .append(avaliacao.getNivelSatisfacaoTrabalho())
+                    .append("\n");
+
+            if (avaliacao.getTextoLivre() != null
+                    && !avaliacao.getTextoLivre().isBlank()) {
+                resultado.append("- Texto livre: ")
+                        .append(avaliacao.getTextoLivre())
+                        .append("\n");
+            }
+        }
+
+        return resultado.toString();
     }
 }

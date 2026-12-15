@@ -1,7 +1,6 @@
 package diario_emocional.ufrn.instancia_profissionais_saude.service;
 
 import diario_emocional.ufrn.framework.entity.AtividadeObrigatoria;
-import diario_emocional.ufrn.framework.entity.Avaliacao;
 import diario_emocional.ufrn.framework.entity.RelatoDia;
 import diario_emocional.ufrn.framework.entity.RelatoHigieneSono;
 import diario_emocional.ufrn.framework.exception.ResourceNotFoundException;
@@ -13,6 +12,8 @@ import diario_emocional.ufrn.framework.repository.SolicitacaoRepository;
 import diario_emocional.ufrn.framework.repository.UsuarioRepository;
 import diario_emocional.ufrn.framework.service.IAService;
 import diario_emocional.ufrn.framework.service.SugestaoService;
+import diario_emocional.ufrn.instancia_profissionais_saude.entity.AvaliacaoProfissionalSaude;
+import diario_emocional.ufrn.instancia_profissionais_saude.repository.AvaliacaoProfissionalSaudeRepository;
 import diario_emocional.ufrn.instancia_profissionais_saude.prompts.SugestoesProfissionalSaudePromptTemplate;
 import diario_emocional.ufrn.instancia_profissionais_saude.strategy.AnaliseProfissionalSaudeStrategy;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,7 @@ public class SugestoesProfissionalSaudeService extends SugestaoService {
     private final RelatoHigieneSonoRepository relatoHigieneSonoRepository;
     private final AtividadeObrigatoriaRepository atividadeObrigatoriaRepository;
     private final AnaliseProfissionalSaudeStrategy analiseProfissionalSaudeStrategy;
+    private final AvaliacaoProfissionalSaudeRepository avaliacaoProfissionalSaudeRepository;
 
     public SugestoesProfissionalSaudeService(
             IAService iaService,
@@ -38,14 +40,15 @@ public class SugestoesProfissionalSaudeService extends SugestaoService {
             RelatoDiaRepository relatoDiaRepository,
             RelatoHigieneSonoRepository relatoHigieneSonoRepository,
             AtividadeObrigatoriaRepository atividadeObrigatoriaRepository,
-            AnaliseProfissionalSaudeStrategy analiseProfissionalSaudeStrategy
+            AnaliseProfissionalSaudeStrategy analiseProfissionalSaudeStrategy,
+            AvaliacaoProfissionalSaudeRepository avaliacaoProfissionalSaudeRepository
     ) {
         super(iaService, objectMapper, solicitacaoRepository, usuarioRepository);
         this.relatoDiaRepository = relatoDiaRepository;
         this.relatoHigieneSonoRepository = relatoHigieneSonoRepository;
         this.atividadeObrigatoriaRepository = atividadeObrigatoriaRepository;
-        this.analiseProfissionalSaudeStrategy =
-                analiseProfissionalSaudeStrategy;
+        this.analiseProfissionalSaudeStrategy = analiseProfissionalSaudeStrategy;
+        this.avaliacaoProfissionalSaudeRepository = avaliacaoProfissionalSaudeRepository;
     }
 
     @Override
@@ -54,44 +57,84 @@ public class SugestoesProfissionalSaudeService extends SugestaoService {
 
         List<RelatoDia> relatos =
                 relatoDiaRepository.findAllByUsuarioIdAndDataRegistroBetween(
-                        usuarioId, dataInicial, data);
+                        usuarioId,
+                        dataInicial,
+                        data
+                );
+
         List<RelatoHigieneSono> relatosSono =
                 relatoHigieneSonoRepository
                         .findAllByUsuario_IdAndDataRegistroBetween(
-                                usuarioId, dataInicial, data);
+                                usuarioId,
+                                dataInicial,
+                                data
+                        );
+
         List<AtividadeObrigatoria> atividades =
                 atividadeObrigatoriaRepository
                         .findAllByUsuario_IdAndAtivoTrue(usuarioId);
 
-        validarContexto(relatos, relatosSono, atividades);
+        List<AvaliacaoProfissionalSaude> avaliacoes =
+                avaliacaoProfissionalSaudeRepository
+                        .findAllByUsuario_IdAndDataRegistroBetween(
+                                usuarioId,
+                                dataInicial,
+                                data
+                        );
 
-        // Esta instância ainda não possui avaliação própria; a estratégia atual não a
-        // utiliza.
-        List<Avaliacao> avaliacoes = List.of();
+        validarContexto(
+                relatos,
+                relatosSono,
+                atividades,
+                avaliacoes
+        );
+
         String contextoAnalisado = analiseProfissionalSaudeStrategy.analisar(
-                atividades, relatos, relatosSono, avaliacoes, data);
+                atividades,
+                relatos,
+                relatosSono,
+                avaliacoes,
+                data
+        );
+
         PromptTemplate template =
                 new SugestoesProfissionalSaudePromptTemplate(contextoAnalisado);
+
         return template.montarPrompt();
     }
 
     private void validarContexto(
             List<RelatoDia> relatos,
             List<RelatoHigieneSono> relatosSono,
-            List<AtividadeObrigatoria> atividades
+            List<AtividadeObrigatoria> atividades,
+            List<AvaliacaoProfissionalSaude> avaliacoes
     ) {
         List<String> erros = new ArrayList<>();
 
         if (relatos.isEmpty()) {
-            erros.add("Não existe nenhum relato do dia nos últimos 7 dias.");
+            erros.add(
+                    "Não existe nenhum relato do dia do profissional da saúde nos últimos 7 dias."
+            );
         }
+
         if (relatosSono.isEmpty()) {
             erros.add(
-                    "Não existe nenhum relato de higiene do sono nos últimos 7 dias.");
+                    "Não existe nenhum relato de higiene do sono do profissional da saúde nos últimos 7 dias."
+            );
         }
+
         if (atividades.isEmpty()) {
-            erros.add("Não existe nenhuma atividade obrigatória cadastrada.");
+            erros.add(
+                    "Não existe nenhuma atividade obrigatória cadastrada para o profissional da saúde."
+            );
         }
+
+        if (avaliacoes.isEmpty()) {
+            erros.add(
+                    "Não existe nenhuma avaliação de sentimentos do profissional da saúde nos últimos 7 dias."
+            );
+        }
+
         if (!erros.isEmpty()) {
             throw new ResourceNotFoundException(String.join(" ", erros));
         }

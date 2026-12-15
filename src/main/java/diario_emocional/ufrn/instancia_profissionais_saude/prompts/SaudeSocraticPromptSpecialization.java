@@ -8,10 +8,23 @@ import org.springframework.stereotype.Component;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.function.Function;
+import java.util.Objects;
 
 @Component
-public class SaudeSocraticPromptSpecialization implements SocraticPromptSpecialization {
-
+public class SaudeSocraticPromptSpecialization implements SocraticPromptSpecialization<Avaliacao> {
+    private double calcularMedia(
+                List<AvaliacaoProfissionalSaude> avaliacoes,
+                Function<AvaliacaoProfissionalSaude, Integer> ObterValor
+    ) {
+        return avaliacoes.stream()
+                .map(ObterValor)
+                .filter(Objects::nonNull)
+                .mapToInt(Integer::intValue)
+                .average()
+                .orElse(0.0);
+    }
+    
     @Override
     public String papelETomDeVoz() {
         return """
@@ -48,23 +61,11 @@ public class SaudeSocraticPromptSpecialization implements SocraticPromptSpeciali
         }
 
         // 1. Médias dos indicadores assistenciais e emocionais
-        double mediaAvaliacaoDia = ordenadas.stream()
-                .filter(a -> a.getAvaliacaoDia() != null)
-                .mapToInt(AvaliacaoProfissionalSaude::getAvaliacaoDia)
-                .average()
-                .orElse(0.0);
+        double mediaAvaliacaoDia = calcularMedia(ordenadas, AvaliacaoProfissionalSaude::getAvaliacaoDia);
 
-        double mediaEstresse = ordenadas.stream()
-                .filter(a -> a.getNivelEstresse() != null)
-                .mapToInt(AvaliacaoProfissionalSaude::getNivelEstresse)
-                .average()
-                .orElse(0.0);
+        double mediaEstresse = calcularMedia(ordenadas, AvaliacaoProfissionalSaude::getNivelEstresse);
 
-        double mediaSatisfacao = ordenadas.stream()
-                .filter(a -> a.getNivelSatisfacaoTrabalho() != null)
-                .mapToInt(AvaliacaoProfissionalSaude::getNivelSatisfacaoTrabalho)
-                .average()
-                .orElse(0.0);
+        double mediaSatisfacao = calcularMedia(ordenadas, AvaliacaoProfissionalSaude::getNivelSatisfacaoTrabalho);
 
         // 2. Carga acumulada de plantões e pacientes atendidos no período
         int totalHorasPlantao = ordenadas.stream()

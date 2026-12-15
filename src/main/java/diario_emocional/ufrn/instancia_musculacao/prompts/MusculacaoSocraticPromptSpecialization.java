@@ -12,9 +12,22 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.Objects;
 
 @Component
-public class MusculacaoSocraticPromptSpecialization implements SocraticPromptSpecialization {
+public class MusculacaoSocraticPromptSpecialization implements SocraticPromptSpecialization<Avaliacao> {
+    
+    private double calcularMedia(
+                List<AvaliacaoMusculacao> avaliacoes,
+                Function<AvaliacaoMusculacao, Integer> ObterValue
+    ) {
+        return avaliacoes.stream()
+                .map(ObterValue)
+                .filter(Objects::nonNull)
+                .mapToInt(Integer::intValue)
+                .average()
+                .orElse(0.0);
+    }
 
     @Override
     public String papelETomDeVoz() {
@@ -51,29 +64,13 @@ public class MusculacaoSocraticPromptSpecialization implements SocraticPromptSpe
         }
 
         // 1. Médias dos indicadores físicos e emocionais da semana
-        double mediaAvaliacaoDia = ordenadas.stream()
-                .filter(a -> a.getAvaliacaoDia() != null)
-                .mapToInt(AvaliacaoMusculacao::getAvaliacaoDia)
-                .average()
-                .orElse(0.0);
+        double mediaAvaliacaoDia = calcularMedia(ordenadas, AvaliacaoMusculacao::getAvaliacaoDia);
 
-        double mediaDisposicaoPos = ordenadas.stream()
-                .filter(a -> a.getDisposicaoPosTreino() != null)
-                .mapToInt(AvaliacaoMusculacao::getDisposicaoPosTreino)
-                .average()
-                .orElse(0.0);
+        double mediaDisposicaoPos = calcularMedia(ordenadas, AvaliacaoMusculacao::getDisposicaoPosTreino);
 
-        double mediaAlimentacao = ordenadas.stream()
-                .filter(a -> a.getQualidadeAlimentacao() != null)
-                .mapToInt(AvaliacaoMusculacao::getQualidadeAlimentacao)
-                .average()
-                .orElse(0.0);
+        double mediaAlimentacao = calcularMedia(ordenadas, AvaliacaoMusculacao::getQualidadeAlimentacao);
 
-        double mediaTempoMinutos = ordenadas.stream()
-                .filter(a -> a.getTempoTreinoMinutos() != null && a.getTempoTreinoMinutos() > 0)
-                .mapToInt(AvaliacaoMusculacao::getTempoTreinoMinutos)
-                .average()
-                .orElse(0.0);
+        double mediaTempoMinutos = calcularMedia(ordenadas, AvaliacaoMusculacao::getTempoTreinoMinutos);
 
         // 2. Distribuição das intensidades de treino registradas
         String distribuicaoIntensidade = ordenadas.stream()

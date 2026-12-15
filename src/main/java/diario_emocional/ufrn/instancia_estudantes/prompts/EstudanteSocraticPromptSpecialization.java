@@ -15,6 +15,19 @@ import java.util.stream.Collectors;
 @Component
 public class EstudanteSocraticPromptSpecialization implements SocraticPromptSpecialization<Avaliacao> {
 
+    private List<AvaliacaoEstudante> filtrarAvaliacoesEstudante(
+                List<? extends Avaliacao> avaliacoes
+    ){
+        if (avaliacoes == null) {
+            return List.of();
+        }
+
+        return avaliacoes.stream()
+            .filter(AvaliacaoEstudante.class::isInstance)
+            .map(AvaliacaoEstudante.class::cast)
+            .toList();
+    }
+        
     @Override
     public String papelETomDeVoz() {
         return """
@@ -27,12 +40,7 @@ public class EstudanteSocraticPromptSpecialization implements SocraticPromptSpec
 
     @Override
     public String sintetizarAvaliacoes(List<? extends Avaliacao> ultimasAvaliacoes) {
-        List<AvaliacaoEstudante> avaliacoesEstudante = ultimasAvaliacoes == null
-                ? List.of()
-                : ultimasAvaliacoes.stream()
-                        .filter(AvaliacaoEstudante.class::isInstance)
-                        .map(AvaliacaoEstudante.class::cast)
-                        .toList();
+        List<AvaliacaoEstudante> avaliacoesEstudante = filtrarAvaliacoesEstudante(ultimasAvaliacoes);
 
         if (avaliacoesEstudante.isEmpty()) {
             return "O estudante ainda não possui avaliações registradas.";
@@ -114,13 +122,8 @@ public class EstudanteSocraticPromptSpecialization implements SocraticPromptSpec
     public String avaliarGatilhosDeSeguranca(String mensagemAtual, List<? extends Avaliacao> ultimasAvaliacoes) {
         String base = "Nunca resolva exercícios, escreva trabalhos acadêmicos nem monte cronogramas prontos pelo aluno; conduza-o com perguntas.";
 
-        List<AvaliacaoEstudante> avaliacoesEstudante = ultimasAvaliacoes == null
-                ? List.of()
-                : ultimasAvaliacoes.stream()
-                        .filter(AvaliacaoEstudante.class::isInstance)
-                        .map(AvaliacaoEstudante.class::cast)
-                        .toList();
-
+        List<AvaliacaoEstudante> avaliacoesEstudante = filtrarAvaliacoesEstudante(ultimasAvaliacoes);
+        // GATILHO 1
         boolean notaCriticaRecente = avaliacoesEstudante.stream()
                 .filter(a -> a.getDataRegistro() != null)
                 .sorted(Comparator.comparing(AvaliacaoEstudante::getDataRegistro)
@@ -129,6 +132,7 @@ public class EstudanteSocraticPromptSpecialization implements SocraticPromptSpec
                 .limit(3)
                 .anyMatch(a -> a.getAvaliacaoDia() != null && a.getAvaliacaoDia() <= 2);
 
+        // GATILHO 2
         String texto = mensagemAtual != null ? mensagemAtual.toLowerCase() : "";
         boolean relatoDeCrise = texto.contains("desistir") || texto.contains("crise")
                 || texto.contains("não aguento") || texto.contains("pânico");

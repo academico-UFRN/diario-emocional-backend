@@ -12,10 +12,11 @@ import diario_emocional.ufrn.framework.repository.SolicitacaoRepository;
 import diario_emocional.ufrn.framework.repository.UsuarioRepository;
 import diario_emocional.ufrn.framework.service.IAService;
 import diario_emocional.ufrn.framework.service.SugestaoService;
+import diario_emocional.ufrn.framework.strategy.AnaliseContextoStrategy;
 import diario_emocional.ufrn.instancia_profissionais_saude.entity.AvaliacaoProfissionalSaude;
 import diario_emocional.ufrn.instancia_profissionais_saude.repository.AvaliacaoProfissionalSaudeRepository;
 import diario_emocional.ufrn.instancia_profissionais_saude.prompts.SugestoesProfissionalSaudePromptTemplate;
-import diario_emocional.ufrn.instancia_profissionais_saude.strategy.AnaliseProfissionalSaudeStrategy;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
@@ -29,7 +30,7 @@ public class SugestoesProfissionalSaudeService extends SugestaoService {
     private final RelatoDiaRepository relatoDiaRepository;
     private final RelatoHigieneSonoRepository relatoHigieneSonoRepository;
     private final AtividadeObrigatoriaRepository atividadeObrigatoriaRepository;
-    private final AnaliseProfissionalSaudeStrategy analiseProfissionalSaudeStrategy;
+    private final AnaliseContextoStrategy analiseContextoStrategy;
     private final AvaliacaoProfissionalSaudeRepository avaliacaoProfissionalSaudeRepository;
 
     public SugestoesProfissionalSaudeService(
@@ -40,14 +41,15 @@ public class SugestoesProfissionalSaudeService extends SugestaoService {
             RelatoDiaRepository relatoDiaRepository,
             RelatoHigieneSonoRepository relatoHigieneSonoRepository,
             AtividadeObrigatoriaRepository atividadeObrigatoriaRepository,
-            AnaliseProfissionalSaudeStrategy analiseProfissionalSaudeStrategy,
+            @Qualifier("analiseProfissionalSaudeStrategy")
+            AnaliseContextoStrategy analiseContextoStrategy,
             AvaliacaoProfissionalSaudeRepository avaliacaoProfissionalSaudeRepository
     ) {
         super(iaService, objectMapper, solicitacaoRepository, usuarioRepository);
         this.relatoDiaRepository = relatoDiaRepository;
         this.relatoHigieneSonoRepository = relatoHigieneSonoRepository;
         this.atividadeObrigatoriaRepository = atividadeObrigatoriaRepository;
-        this.analiseProfissionalSaudeStrategy = analiseProfissionalSaudeStrategy;
+        this.analiseContextoStrategy = analiseContextoStrategy;
         this.avaliacaoProfissionalSaudeRepository = avaliacaoProfissionalSaudeRepository;
     }
 
@@ -89,7 +91,7 @@ public class SugestoesProfissionalSaudeService extends SugestaoService {
                 avaliacoes
         );
 
-        String contextoAnalisado = analiseProfissionalSaudeStrategy.analisar(
+        String contextoAnalisado = analiseContextoStrategy.analisar(
                 atividades,
                 relatos,
                 relatosSono,

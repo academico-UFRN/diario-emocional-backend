@@ -12,10 +12,11 @@ import diario_emocional.ufrn.framework.repository.SolicitacaoRepository;
 import diario_emocional.ufrn.framework.repository.UsuarioRepository;
 import diario_emocional.ufrn.framework.service.IAService;
 import diario_emocional.ufrn.framework.service.SugestaoService;
+import diario_emocional.ufrn.framework.strategy.AnaliseContextoStrategy;
 import diario_emocional.ufrn.instancia_estudantes.entity.AvaliacaoEstudante;
 import diario_emocional.ufrn.instancia_estudantes.prompts.SugestoesEstudantePromptTemplate;
 import diario_emocional.ufrn.instancia_estudantes.repository.AvaliacaoEstudanteRepository;
-import diario_emocional.ufrn.instancia_estudantes.strategy.AnaliseEstudanteStrategy;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
@@ -30,7 +31,7 @@ public class SugestoesEstudanteService extends SugestaoService {
     private final RelatoHigieneSonoRepository relatoHigieneSonoRepository;
     private final AtividadeObrigatoriaRepository atividadeObrigatoriaRepository;
     private final AvaliacaoEstudanteRepository avaliacaoEstudanteRepository;
-    private final AnaliseEstudanteStrategy analiseEstudanteStrategy;
+    private final AnaliseContextoStrategy analiseContextoStrategy;
     private final ObjectMapper objectMapper;
 
     public SugestoesEstudanteService(
@@ -42,7 +43,8 @@ public class SugestoesEstudanteService extends SugestaoService {
             RelatoHigieneSonoRepository relatoHigieneSonoRepository,
             AtividadeObrigatoriaRepository atividadeObrigatoriaRepository,
             AvaliacaoEstudanteRepository avaliacaoEstudanteRepository,
-            AnaliseEstudanteStrategy analiseEstudanteStrategy
+            @Qualifier("analiseEstudanteStrategy")
+            AnaliseContextoStrategy analiseContextoStrategy
     ) {
         super(
                 iaService,
@@ -55,7 +57,7 @@ public class SugestoesEstudanteService extends SugestaoService {
         this.relatoHigieneSonoRepository = relatoHigieneSonoRepository;
         this.atividadeObrigatoriaRepository = atividadeObrigatoriaRepository;
         this.avaliacaoEstudanteRepository = avaliacaoEstudanteRepository;
-        this.analiseEstudanteStrategy = analiseEstudanteStrategy;
+        this.analiseContextoStrategy = analiseContextoStrategy;
         this.objectMapper = objectMapper;
     }
 
@@ -102,7 +104,7 @@ public class SugestoesEstudanteService extends SugestaoService {
         );
 
         // Aplica as regras específicas do contexto acadêmico.
-        String contextoAnalisado = analiseEstudanteStrategy.analisar(
+        String contextoAnalisado = analiseContextoStrategy.analisar(
                 atividades,
                 relatos,
                 relatosSono,

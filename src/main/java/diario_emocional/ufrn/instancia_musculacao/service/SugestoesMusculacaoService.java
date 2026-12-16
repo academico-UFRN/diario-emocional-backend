@@ -13,12 +13,13 @@ import diario_emocional.ufrn.framework.repository.SolicitacaoRepository;
 import diario_emocional.ufrn.framework.repository.UsuarioRepository;
 import diario_emocional.ufrn.framework.service.IAService;
 import diario_emocional.ufrn.framework.service.SugestaoService;
+import diario_emocional.ufrn.framework.strategy.AnaliseContextoStrategy;
 import diario_emocional.ufrn.instancia_estudantes.entity.AvaliacaoEstudante;
 import diario_emocional.ufrn.instancia_estudantes.repository.AvaliacaoEstudanteRepository;
 import diario_emocional.ufrn.instancia_musculacao.entity.AvaliacaoMusculacao;
 import diario_emocional.ufrn.instancia_musculacao.repository.AvaliacaoMusculacaoRepository;
-import diario_emocional.ufrn.instancia_musculacao.strategy.AnaliseMusculacaoStrategy;
 import diario_emocional.ufrn.instancia_musculacao.prompts.SugestoesMusculacaoPromptTemplate;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
@@ -32,7 +33,7 @@ public class SugestoesMusculacaoService extends SugestaoService {
     private final RelatoDiaRepository relatoDiaRepository;
     private final RelatoHigieneSonoRepository relatoHigieneSonoRepository;
     private final AtividadeObrigatoriaRepository atividadeObrigatoriaRepository;
-    private final AnaliseMusculacaoStrategy analiseMusculacaoStrategy;
+    private final AnaliseContextoStrategy analiseContextoStrategy;
     private final AvaliacaoMusculacaoRepository avaliacaoMusculacaoRepository;
 
     public SugestoesMusculacaoService(
@@ -43,14 +44,15 @@ public class SugestoesMusculacaoService extends SugestaoService {
             RelatoDiaRepository relatoDiaRepository,
             RelatoHigieneSonoRepository relatoHigieneSonoRepository,
             AtividadeObrigatoriaRepository atividadeObrigatoriaRepository,
-            AnaliseMusculacaoStrategy analiseMusculacaoStrategy,
+            @Qualifier("analiseMusculacaoStrategy")
+            AnaliseContextoStrategy analiseContextoStrategy,
             AvaliacaoMusculacaoRepository avaliacaoMusculacaoRepository
     ) {
         super(iaService, objectMapper, solicitacaoRepository, usuarioRepository);
         this.relatoDiaRepository = relatoDiaRepository;
         this.relatoHigieneSonoRepository = relatoHigieneSonoRepository;
         this.atividadeObrigatoriaRepository = atividadeObrigatoriaRepository;
-        this.analiseMusculacaoStrategy = analiseMusculacaoStrategy;
+        this.analiseContextoStrategy = analiseContextoStrategy;
         this.avaliacaoMusculacaoRepository = avaliacaoMusculacaoRepository;
     }
 
@@ -84,7 +86,7 @@ public class SugestoesMusculacaoService extends SugestaoService {
                 avaliacoes
         );
 
-        String contextoAnalisado = analiseMusculacaoStrategy.analisar(
+        String contextoAnalisado = analiseContextoStrategy.analisar(
                 atividades, relatos, relatosSono, avaliacoes, data);
         PromptTemplate template =
                 new SugestoesMusculacaoPromptTemplate(contextoAnalisado);

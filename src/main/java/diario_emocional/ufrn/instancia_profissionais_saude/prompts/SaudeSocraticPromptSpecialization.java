@@ -1,6 +1,7 @@
 package diario_emocional.ufrn.instancia_profissionais_saude.prompts;
 
 import diario_emocional.ufrn.framework.entity.Avaliacao;
+import diario_emocional.ufrn.framework.enums.Instancia;
 import diario_emocional.ufrn.framework.prompts.SocraticPromptSpecialization;
 import diario_emocional.ufrn.instancia_profissionais_saude.entity.AvaliacaoProfissionalSaude;
 import org.springframework.stereotype.Component;
@@ -13,6 +14,11 @@ import java.util.Objects;
 
 @Component
 public class SaudeSocraticPromptSpecialization implements SocraticPromptSpecialization<Avaliacao> {
+
+    @Override
+    public Instancia instancia() {
+        return Instancia.PROFISSIONAL_SAUDE;
+    }
     private double calcularMedia(
                 List<AvaliacaoProfissionalSaude> avaliacoes,
                 Function<AvaliacaoProfissionalSaude, Integer> ObterValor

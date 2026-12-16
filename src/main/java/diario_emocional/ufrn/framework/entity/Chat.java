@@ -1,6 +1,7 @@
 package diario_emocional.ufrn.framework.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import diario_emocional.ufrn.framework.enums.Instancia;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -20,6 +21,10 @@ public class Chat {
     @Column(name = "modelo")
     private String modelo = "gemini-3.5-flash-lite";
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "instancia", length = 30)
+    private Instancia instancia;
+
     @Column(name = "concluiu")
     private Boolean concluiu = false;
 
@@ -36,11 +41,12 @@ public class Chat {
     public Chat() {
     }
 
-    public Chat(String titulo, Usuario usuario) {
+    public Chat(String titulo, Usuario usuario, Instancia instancia) {
         validar(titulo);
 
         this.titulo = titulo;
         this.usuario = usuario;
+        this.instancia = instancia;
     }
 
     private void validar(String titulo) {
@@ -72,6 +78,10 @@ public class Chat {
 
     public void setModelo(String modelo) {
         this.modelo = modelo;
+    }
+
+    public Instancia getInstancia() {
+        return instancia;
     }
 
     public Boolean getConcluiu() {

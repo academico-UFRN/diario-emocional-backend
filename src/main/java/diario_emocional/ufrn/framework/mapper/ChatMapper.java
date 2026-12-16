@@ -30,6 +30,7 @@ public class ChatMapper {
                 chat.getId(),
                 chat.getTitulo(),
                 chat.getModelo(),
+                chat.getInstancia(),
                 mensagemMapper.toDTOList(chat.getMensagems()),
                 pergunta,
                 Boolean.TRUE.equals(chat.getConcluiu())

@@ -23,7 +23,9 @@ public class ChatController {
 
     @PostMapping("/criar/{usuarioId}")
     public ResponseEntity<ChatResponseDTO> Criar(@PathVariable Long usuarioId, @RequestBody ChatRequestDTO dto) {
-        return ResponseEntity.status(HttpStatus.OK).body(chatService.criar(dto.mensagem(), usuarioId));
+        return ResponseEntity.status(HttpStatus.OK).body(
+            chatService.criar(dto.mensagem(), dto.instancia(), usuarioId)
+        );
     }
 
     @PostMapping("/{chatId}/{usuarioId}")

@@ -18,4 +18,6 @@ public interface AvaliacaoBaseRepository<T extends Avaliacao> extends JpaReposit
     List<T> findAllByUsuario_IdAndDataRegistroBetween(Long usuarioId, LocalDate dataInicial, LocalDate dataFinal);
 
     List<T> findTop3ByUsuarioOrderByDataRegistroDescIdDesc(Usuario usuario);
+
+    List<T> findTop7ByUsuarioOrderByDataRegistroDescIdDesc(Usuario usuario);
 }

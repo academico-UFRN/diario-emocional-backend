@@ -1,6 +1,7 @@
 package diario_emocional.ufrn.instancia_musculacao.prompts;
 
 import diario_emocional.ufrn.framework.entity.Avaliacao;
+import diario_emocional.ufrn.framework.enums.Instancia;
 import diario_emocional.ufrn.framework.prompts.SocraticPromptSpecialization;
 import diario_emocional.ufrn.instancia_musculacao.entity.AvaliacaoMusculacao;
 import diario_emocional.ufrn.instancia_musculacao.enums.IntensidadeTreino;
@@ -16,6 +17,11 @@ import java.util.Objects;
 
 @Component
 public class MusculacaoSocraticPromptSpecialization implements SocraticPromptSpecialization<Avaliacao> {
+
+    @Override
+    public Instancia instancia() {
+        return Instancia.MUSCULACAO;
+    }
     
     private double calcularMedia(
                 List<AvaliacaoMusculacao> avaliacoes,

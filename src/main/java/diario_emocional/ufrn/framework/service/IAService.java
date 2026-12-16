@@ -6,6 +6,8 @@ import diario_emocional.ufrn.framework.dto.IA.IAResponseDTO;
 import diario_emocional.ufrn.framework.entity.*;
 import diario_emocional.ufrn.framework.prompts.ChatSocraticPromptTemplate;
 import diario_emocional.ufrn.framework.prompts.SocraticPromptSpecialization;
+import diario_emocional.ufrn.framework.prompts.SocraticPromptSpecializationResolver;
+import diario_emocional.ufrn.framework.enums.Instancia;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
@@ -29,7 +31,7 @@ public class IAService {
 
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
-    private final SocraticPromptSpecialization<Avaliacao> socraticPromptSpecialization;
+    private final SocraticPromptSpecializationResolver socraticPromptSpecializationResolver;
 
     @Value("${gemini.api-key}")
     private String apiKey;
@@ -39,12 +41,12 @@ public class IAService {
             ObjectMapper objectMapper,
             ChatModel chatModel,
             ChatClient.Builder chatClientBuilder,
-            SocraticPromptSpecialization<Avaliacao> socraticPromptSpecialization
+            SocraticPromptSpecializationResolver socraticPromptSpecializationResolver
     ) {
         this.chatClient = chatClientBuilder.build();
         this.httpClient = HttpClient.newHttpClient();
         this.objectMapper = objectMapper;
-        this.socraticPromptSpecialization = socraticPromptSpecialization;
+        this.socraticPromptSpecializationResolver = socraticPromptSpecializationResolver;
     }
 
     public String gerarPromptSugestoesRelatoDia(List<RelatoDia> relatos7dias){
@@ -257,6 +259,7 @@ public class IAService {
     }
 
     public IAResponseDTO gerarRespostaNoChatSocratico(
+            Instancia instancia,
             String tema,
             String mensagem,
             List<Mensagem> listaDeMensagens,
@@ -266,6 +269,7 @@ public class IAService {
                 .sorted(Comparator.comparing(Mensagem::getCriadoEm))
                 .toList();
         ChatSocraticPromptTemplate<Avaliacao> template = criarTemplateSocratico(
+                instancia,
                 tema,
                 objectMapper.writeValueAsString(historicoCronologico),
                 mensagem,
@@ -289,10 +293,12 @@ public class IAService {
     }
 
     public IAResponseCriarDTO gerarPrimeiraRespostaNoChatSocratico(
+            Instancia instancia,
             String mensagem,
             List<? extends Avaliacao> ultimasAvaliacoes
     ) {
         ChatSocraticPromptTemplate<Avaliacao> template = criarTemplateSocratico(
+                instancia,
                 mensagem,
                 "[]",
                 mensagem,
@@ -319,19 +325,23 @@ public class IAService {
     }
 
       private ChatSocraticPromptTemplate<Avaliacao> criarTemplateSocratico(
+              Instancia instancia,
               String tema,
               String historico,
               String mensagemAtual,
               List<? extends Avaliacao> ultimasAvaliacoes,
               boolean solicitarTitulo
       ) {
+          SocraticPromptSpecialization<Avaliacao> especializacao =
+                  socraticPromptSpecializationResolver.resolver(instancia);
+
           return new ChatSocraticPromptTemplate<Avaliacao>(
                   tema,
                   historico,
                   mensagemAtual,
                   ultimasAvaliacoes,
                   solicitarTitulo,
-                  this.socraticPromptSpecialization
+                  especializacao
           );
 }
 

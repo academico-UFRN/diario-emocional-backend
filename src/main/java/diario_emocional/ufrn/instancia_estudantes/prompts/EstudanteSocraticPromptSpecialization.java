@@ -2,6 +2,7 @@ package diario_emocional.ufrn.instancia_estudantes.prompts;
 
 import diario_emocional.ufrn.framework.entity.Sentimento;
 import diario_emocional.ufrn.framework.entity.Avaliacao;
+import diario_emocional.ufrn.framework.enums.Instancia;
 import diario_emocional.ufrn.framework.prompts.SocraticPromptSpecialization;
 import diario_emocional.ufrn.instancia_estudantes.entity.AvaliacaoEstudante;
 import org.springframework.stereotype.Component;
@@ -14,6 +15,11 @@ import java.util.stream.Collectors;
 
 @Component
 public class EstudanteSocraticPromptSpecialization implements SocraticPromptSpecialization<Avaliacao> {
+
+    @Override
+    public Instancia instancia() {
+        return Instancia.ESTUDANTE;
+    }
 
     private List<AvaliacaoEstudante> filtrarAvaliacoesEstudante(
                 List<? extends Avaliacao> avaliacoes

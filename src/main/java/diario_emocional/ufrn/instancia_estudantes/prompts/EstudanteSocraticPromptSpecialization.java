@@ -115,6 +115,11 @@ public class EstudanteSocraticPromptSpecialization implements SocraticPromptSpec
                 Gatilhos mais recorrentes: %s
                 Registros mais recentes:
                 %s
+                INSTRUÇÃO PARA USAR OS DADOS: Na próxima pergunta, cite explicitamente
+                pelo menos um dado real acima, por exemplo a média da avaliação do dia,
+                um sentimento recorrente, um gatilho acadêmico ou o conteúdo de um registro recente.
+                Não invente números nem atribua ao estudante fatos que não aparecem nos registros.
+                Formule o dado de forma breve e conecte-o ao bloqueio ou à próxima ação acadêmica.
                 """.formatted(
                 ordenadas.size(),
                 mediaNota,

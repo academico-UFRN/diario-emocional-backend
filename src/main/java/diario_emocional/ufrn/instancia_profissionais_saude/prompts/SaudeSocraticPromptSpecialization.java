@@ -115,6 +115,11 @@ public class SaudeSocraticPromptSpecialization implements SocraticPromptSpeciali
                 - Média de pacientes atendidos por registro: %.1f
                 Registros mais recentes:
                 %s
+                INSTRUÇÃO PARA USAR OS DADOS: Na próxima pergunta, cite explicitamente
+                pelo menos um dado real acima, por exemplo a carga de plantão, o estresse médio,
+                a satisfação no trabalho ou a média de pacientes atendidos.
+                Não invente números nem atribua ao profissional fatos que não aparecem nos registros.
+                Formule o dado de forma breve e conecte-o ao desgaste, aos limites ou à descompressão pós-turno.
                 """.formatted(
                 ordenadas.size(),
                 mediaAvaliacaoDia,

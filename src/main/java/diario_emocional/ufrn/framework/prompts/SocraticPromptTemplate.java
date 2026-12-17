@@ -80,8 +80,10 @@ public abstract class SocraticPromptTemplate<T extends Avaliacao> extends Prompt
         return """
                 Gere somente uma pergunta por resposta, clara e acolhedora, que ajude
                 a pessoa a avançar um passo em direção ao objetivo. Não inclua a resposta
-                à pergunta. Se o critério de conclusão já tiver sido atingido, faça uma
-                pergunta final breve de fechamento e marque a conversa como concluída.
+                à pergunta. Se o critério de conclusão já tiver sido atingido, não faça
+                outra pergunta: marque a conversa como concluída e escreva no campo
+                "pergunta" uma breve mensagem de encerramento que reconheça o próximo
+                passo definido pela pessoa.
                 """;
     }
 
@@ -109,11 +111,12 @@ public abstract class SocraticPromptTemplate<T extends Avaliacao> extends Prompt
                 Retorne somente um objeto JSON válido, sem Markdown ou texto externo,
                 contendo os campos:
                 {
-                  "pergunta": "Uma única pergunta que guie a pessoa.",
+                  "pergunta": "Uma única pergunta enquanto a conversa estiver ativa.",
                   "concluiu": false
                 }
                 "concluiu" deve ser um booleano. Use true somente quando o critério
-                de conclusão tiver sido satisfeito.
+                de conclusão tiver sido satisfeito. Nesse caso, "pergunta" deve conter
+                uma mensagem final de encerramento, não outra pergunta.
                 """;
     }
 

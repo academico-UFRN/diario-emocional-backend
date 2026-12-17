@@ -14,6 +14,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.Objects;
+import java.text.Normalizer;
 
 @Component
 public class MusculacaoSocraticPromptSpecialization implements SocraticPromptSpecialization<Avaliacao> {
@@ -131,6 +132,11 @@ public class MusculacaoSocraticPromptSpecialization implements SocraticPromptSpe
                 Principais motivadores: %s
                 Registros mais recentes:
                 %s
+                INSTRUÇÃO PARA USAR OS DADOS: Na próxima pergunta, cite explicitamente
+                pelo menos um dado real acima, por exemplo uma média, uma intensidade
+                predominante, um motivador recorrente ou a duração dos últimos treinos.
+                Não invente números nem atribua ao praticante fatos que não aparecem nos registros.
+                Formule o dado de forma breve e conecte-o ao estado emocional ou à decisão atual.
                 """.formatted(
                 ordenadas.size(),
                 mediaAvaliacaoDia,
@@ -157,6 +163,11 @@ public class MusculacaoSocraticPromptSpecialization implements SocraticPromptSpe
                 : ultimasAvaliacoes.stream()
                         .filter(AvaliacaoMusculacao.class::isInstance)
                         .map(AvaliacaoMusculacao.class::cast)
+                        .filter(a -> a.getDataRegistro() != null)
+                        .sorted(Comparator.comparing(AvaliacaoMusculacao::getDataRegistro)
+                                .thenComparing(AvaliacaoMusculacao::getId,
+                                        Comparator.nullsFirst(Comparator.naturalOrder()))
+                                .reversed())
                         .limit(3)
                         .toList();
 
@@ -165,17 +176,37 @@ public class MusculacaoSocraticPromptSpecialization implements SocraticPromptSpe
                 .anyMatch(a -> (a.getDisposicaoPosTreino() != null && a.getDisposicaoPosTreino() <= 2)
                         && (a.getQualidadeAlimentacao() != null && a.getQualidadeAlimentacao() <= 2));
 
-        String texto = mensagemAtual != null ? mensagemAtual.toLowerCase() : "";
-        boolean relatoDeDor = texto.contains("dor") || texto.contains("lesão")
-                || texto.contains("fisgada") || texto.contains("articula") || texto.contains("inflama");
+        String texto = mensagemAtual != null
+                ? Normalizer.normalize(mensagemAtual, Normalizer.Form.NFD)
+                        .replaceAll("\\p{M}", "")
+                        .toLowerCase()
+                        .trim()
+                : "";
+        boolean relatoDeDor = texto.contains("dor")
+                || texto.contains("lesao")
+                || texto.contains("fisgada")
+                || texto.contains("articula")
+                || texto.contains("inflama")
+                || texto.contains("inchaco");
+        boolean relatoDeFadiga = texto.contains("fadiga")
+                || texto.contains("exhaust")
+                || texto.contains("exaur")
+                || texto.contains("cansado")
+                || texto.contains("cansada")
+                || texto.contains("sem energia")
+                || texto.contains("não aguento");
 
-        if (relatoDeDor || sinalFadigaRecuperacao) {
+        if (relatoDeDor || sinalFadigaRecuperacao || relatoDeFadiga) {
             return base + """
 
                     GATILHO DE RECUPERAÇÃO E SEGURANÇA FÍSICA ATIVO: Há indícios de dor física
                     no relato ou combinação recente de baixa disposição pós-treino com baixa
                     qualidade alimentar. Jamais incentive treinar sob dor aguda ou exaustão;
                     conduza a reflexão para descanso, recuperação e avaliação profissional.
+                    Para esta resposta, reconheça explicitamente o sinal de dor, fadiga ou
+                    recuperação que acionou o gatilho e faça uma única pergunta focada em
+                    descanso, segurança física ou avaliação profissional. Não escreva que
+                    prescreveu treino, dieta ou exercício.
                     """;
         }
         return base;

@@ -26,14 +26,25 @@ public class SugestoesProfissionalSaudePromptTemplate extends PromptTemplate {
                 ações pessoais fora do trabalho, quando fizer sentido para
                 o contexto.
 
-                Misture sugestões personalizadas com base em dados específicos
-                do contexto analisado — como o título ou horário de uma jornada,
-                jornadas próximas, disposição, sono ou um relato — e sugestões
-                práticas mais gerais pertinentes ao bem-estar profissional.
-                Você pode mencionar dados do contexto quando isso tornar a
-                sugestão mais útil, mas não precisa citá-los explicitamente.
-                Evite fórmulas repetitivas, como "há registros de". Não invente
-                situações ou condições de trabalho para personalizar a resposta.
+                Leia os registros diários completos dos últimos sete dias.
+                Use detalhes concretos dos relatos, da duração e qualidade
+                do sono, da disposição, das notas emocionais, do estresse,
+                da satisfação no trabalho e do texto livre. Quando houver
+                registros em mais de um dia, considere recorrências e
+                mudanças ao longo do período; não trate um registro isolado
+                como um padrão.
+
+                Quando for pertinente, personalize as sugestões usando dados
+                concretos dos relatos do dia, da higiene do sono, das atividades
+                obrigatórias ou das avaliações de sentimentos — por exemplo,
+                um horário ou jornada registrada, uma situação narrada, a
+                qualidade ou duração do sono, disposição, nota, nível de
+                estresse ou satisfação no trabalho. Cite ou parafraseie esses
+                detalhes de forma natural, conectando-os à ação sugerida, para
+                que as sugestões pareçam individuais e não genéricas. Não force
+                uma referência quando ela não contribuir para a sugestão; use
+                apenas informações presentes no contexto e evite repetir a
+                mesma fórmula de personalização.
 
                 Não presuma especialidade, local de trabalho, tipo de
                 atendimento, sobrecarga ou estado emocional. Não recomende

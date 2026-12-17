@@ -115,12 +115,8 @@ public class AnaliseMusculacaoStrategy
             List<? extends Avaliacao> avaliacoes) {
 
         List<AvaliacaoMusculacao> avaliacoesDoDia =
-                avaliacoes.stream()
-                        .filter(AvaliacaoMusculacao.class::isInstance)
-                        .map(AvaliacaoMusculacao.class::cast)
-                        .filter(avaliacao ->
-                                avaliacao.getDataRegistro().equals(dia))
-                        .toList();
+                filtrarAvaliacoesDoDia(
+                        dia, avaliacoes, AvaliacaoMusculacao.class);
 
         if (avaliacoesDoDia.isEmpty()) {
             return "Avaliação emocional: não registrada.\n";

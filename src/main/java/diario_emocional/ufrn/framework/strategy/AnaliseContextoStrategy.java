@@ -28,6 +28,18 @@ public abstract class AnaliseContextoStrategy {
             List<? extends Avaliacao> avaliacoes
     );
 
+    protected final <T extends Avaliacao> List<T> filtrarAvaliacoesDoDia(
+            LocalDate dia,
+            List<? extends Avaliacao> avaliacoes,
+            Class<T> tipo
+    ) {
+        return avaliacoes.stream()
+                .filter(tipo::isInstance)
+                .map(tipo::cast)
+                .filter(avaliacao -> dia.equals(avaliacao.getDataRegistro()))
+                .toList();
+    }
+
     protected List<AtividadeObrigatoria> encontrarAtividadesDoDia(
             List<AtividadeObrigatoria> atividades,
             LocalDate dia,

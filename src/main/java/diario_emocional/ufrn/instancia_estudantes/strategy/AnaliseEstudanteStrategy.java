@@ -104,11 +104,8 @@ public class AnaliseEstudanteStrategy
         StringBuilder resultado = new StringBuilder();
 
         List<AvaliacaoEstudante> avaliacoesDoDia =
-                avaliacoes.stream()
-                        .filter(AvaliacaoEstudante.class::isInstance)
-                        .map(AvaliacaoEstudante.class::cast)
-                        .filter(a -> a.getDataRegistro().equals(dia))
-                        .toList();
+                filtrarAvaliacoesDoDia(
+                        dia, avaliacoes, AvaliacaoEstudante.class);
 
         if (avaliacoesDoDia.isEmpty()) {
             return "Avaliação emocional: não registrada.\n";

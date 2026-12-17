@@ -134,12 +134,8 @@ public class AnaliseProfissionalSaudeStrategy
             List<? extends Avaliacao> avaliacoes) {
 
         List<AvaliacaoProfissionalSaude> avaliacoesDoDia =
-                avaliacoes.stream()
-                        .filter(AvaliacaoProfissionalSaude.class::isInstance)
-                        .map(AvaliacaoProfissionalSaude.class::cast)
-                        .filter(avaliacao ->
-                                avaliacao.getDataRegistro().equals(dia))
-                        .toList();
+                filtrarAvaliacoesDoDia(
+                        dia, avaliacoes, AvaliacaoProfissionalSaude.class);
 
         if (avaliacoesDoDia.isEmpty()) {
             return "Avaliação emocional: não registrada.\n";
